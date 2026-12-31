@@ -1,15 +1,30 @@
 (() => {
-  const candidates = [
-    "assets/logo-hasci.png",
-    "../assets/logo-hasci.png",
-    "/assets/logo-hasci.png",
+  // !!--- RESOLVE BASE URL PORTAL (AMAN UNTUK SUBPATH GITHUB PAGES) ---!!
+  const portalBaseUrl = (() => {
+    const scriptSrc = document.currentScript?.src;
+    if (scriptSrc) {
+      return new URL("../", scriptSrc).href;
+    }
+    return new URL("./", window.location.href).href;
+  })();
+
+  const resolvePortalAsset = (relPath) =>
+    new URL(String(relPath).replace(/^\/+/, ""), portalBaseUrl).href;
+
+  // !!--- DETEKSI LOGO TANPA ROOT-RELATIVE (/assets/...) ---!!
+  const logoCandidates = [
+    resolvePortalAsset("assets/logo-hasci.png"),
+    new URL("../assets/logo-hasci.png", portalBaseUrl).href,
   ];
-  for (const path of candidates) {
-    const img = new Image();
-    img.onload = () => {
-      document.documentElement.style.setProperty("--portal-logo-url", `url("${path}")`);
+
+  for (const url of logoCandidates) {
+    const probe = new Image();
+    probe.onload = () => {
+      if (!document.documentElement.style.getPropertyValue("--portal-logo-url")) {
+        document.documentElement.style.setProperty("--portal-logo-url", `url("${url}")`);
+      }
     };
-    img.src = path;
+    probe.src = url;
   }
 
   const overlay = document.createElement("div");
@@ -83,9 +98,10 @@
 
   window.portalHasSb = () => typeof sb !== "undefined" && !!sb && typeof sb.from === "function";
 
+  // !!--- FALLBACK SUPABASE CONFIG RELATIF KE SUBPATH ---!!
   window.ensurePortalSupabase = async () => {
     if (window.portalHasSb()) return true;
-    const fallbacks = ["../js/supabase-config.js", "/js/supabase-config.js"];
+    const fallbacks = [new URL("../js/supabase-config.js", portalBaseUrl).href];
     for (const src of fallbacks) {
       await new Promise((resolve) => {
         const s = document.createElement("script");
@@ -118,12 +134,17 @@
       })
       .join("");
 
+    const navLogoPrimary = resolvePortalAsset("assets/logo-hasci.png");
+    const navLogoFallback = new URL("../assets/logo-hasci.png", portalBaseUrl).href;
+
     const header = document.getElementById("portalHeader");
     if (header) {
       header.innerHTML = `
         <div class="max-w-6xl mx-auto px-4 py-3.5 flex items-center justify-between gap-4">
           <a href="index.html" class="press-anim flex items-center gap-3 shrink-0">
-            <img src="assets/logo-hasci.png" alt="Logo HASCI" onerror="this.src='../assets/logo-hasci.png'" class="w-9 h-9 object-contain" />
+            <img src="${navLogoPrimary}" alt="Logo HASCI"
+              onerror="if(!this.dataset.fbDone){this.dataset.fbDone='1';this.src='${navLogoFallback}';}"
+              class="w-9 h-9 object-contain" />
             <div>
               <div class="text-sm font-black tracking-wide text-white">HASCI KARAWANG</div>
               <div class="text-[10px] font-mono uppercase tracking-[0.2em] text-amber-400">Chapter Portal</div>
