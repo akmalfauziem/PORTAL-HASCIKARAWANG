@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tentang Chapter — HASCI Chapter Karawang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="assets/portal.css" />
+</head>
+<body class="bg-[#0c0d10] text-zinc-100 min-h-screen flex flex-col">
+  <header id="portalHeader" class="sticky top-0 z-30 bg-[#0c0d10]/85 backdrop-blur border-b border-white/[0.08]"></header>
+
+  <main class="max-w-6xl mx-auto px-4 py-12 flex-1 w-full space-y-8">
+    <section data-reveal class="rounded-3xl border border-white/10 bg-gradient-to-br from-red-950/30 via-zinc-950 to-amber-950/20 p-7 sm:p-10">
+      <span class="text-[10px] font-mono uppercase tracking-[0.25em] text-amber-400">Profil Komunitas</span>
+      <h1 class="text-3xl sm:text-4xl font-black text-white mt-2">Tentang HASCI Chapter Karawang</h1>
+      <p id="aboutText" class="text-sm text-zinc-300 mt-3 max-w-3xl leading-relaxed">
+        Wadah silaturahmi, edukasi keselamatan berkendara, dan kegiatan sosial anggota di Karawang serta jalur Pantura.
+      </p>
+    </section>
+
+    <section class="grid md:grid-cols-12 gap-5">
+      <div data-reveal class="md:col-span-5 press-anim hasci-card rounded-2xl p-6 space-y-2">
+        <div class="text-[10px] font-mono uppercase tracking-widest text-amber-400">Visi</div>
+        <h2 class="text-lg font-black text-white">Arah & Tujuan Chapter</h2>
+        <p id="visionText" class="text-xs sm:text-sm text-zinc-300 leading-relaxed pt-1">
+          Menjadi komunitas roda dua yang solid, tertib berlalu lintas, dan memberi manfaat nyata bagi masyarakat Karawang.
+        </p>
+      </div>
+
+      <div data-reveal class="md:col-span-7 press-anim hasci-card rounded-2xl p-6 space-y-3">
+        <div class="text-[10px] font-mono uppercase tracking-widest text-amber-400">Misi</div>
+        <h2 class="text-lg font-black text-white">Langkah & Komitmen</h2>
+        <ul id="missionList" class="space-y-2 text-xs sm:text-sm text-zinc-300">
+          <li class="p-3 rounded-xl bg-zinc-950/75 border border-white/[0.06]">01 · Mempererat persaudaraan antar-anggota dan lintas chapter.</li>
+          <li class="p-3 rounded-xl bg-zinc-950/75 border border-white/[0.06]">02 · Mengampanyekan safety riding dan etika berkendara.</li>
+          <li class="p-3 rounded-xl bg-zinc-950/75 border border-white/[0.06]">03 · Melaksanakan kegiatan bakti sosial secara berkelanjutan.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer id="portalFooter" class="border-t border-white/[0.08] bg-zinc-950/60"></footer>
+
+  <script src="assets/supabase-config.js"></script>
+  <script src="assets/portal.js"></script>
+  <script>
+    renderPortalNav("about");
+
+    (async () => {
+      if (!(await window.ensurePortalSupabase())) return;
+      const { data } = await sb.from("portal_settings").select("*").eq("id", "default").maybeSingle();
+      if (!data) return;
+
+      if (data.about_summary) document.getElementById("aboutText").textContent = data.about_summary;
+      if (data.vision) document.getElementById("visionText").textContent = data.vision;
+      if (data.mission) {
+        const items = data.mission.split(/\r?\n/).map((s) => s.trim()).filter(Boolean);
+        if (items.length) {
+          document.getElementById("missionList").innerHTML = items.map((line, i) => `
+            <li class="p-3 rounded-xl bg-zinc-950/75 border border-white/[0.06]">
+              <span class="font-mono text-amber-300 font-bold mr-2">${String(i + 1).padStart(2, "0")} ·</span>${portalEsc(line)}
+            </li>
+          `).join("");
+        }
+      }
+    })();
+  </script>
+</body>
+</html>

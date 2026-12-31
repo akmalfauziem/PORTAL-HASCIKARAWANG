@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hubungi Kami — HASCI Chapter Karawang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="assets/portal.css" />
+</head>
+<body class="bg-[#0c0d10] text-zinc-100 min-h-screen flex flex-col">
+
+  <!-- !!--- HEADER NAVIGASI PORTAL (DI-RENDER OTOMATIS OLEH portal.js) ---!! -->
+  <header id="portalHeader" class="sticky top-0 z-30 bg-[#0c0d10]/85 backdrop-blur border-b border-white/[0.08]"></header>
+
+  <main class="max-w-6xl mx-auto px-4 py-12 flex-1 w-full space-y-8">
+
+    <!-- !!--- JUDUL HALAMAN & PENJELASAN 1-KLIK TANPA FORM ---!! -->
+    <div data-reveal>
+      <span class="text-[10px] font-mono uppercase tracking-[0.25em] text-amber-400">Kontak Resmi · 1-Klik WhatsApp</span>
+      <h1 class="text-3xl font-black text-white mt-1">Hubungi Kami</h1>
+      <p class="text-xs sm:text-sm text-zinc-400 mt-1.5 max-w-2xl">
+        Pilih tujuan di bawah ini. Sistem akan otomatis membaca admin yang menangani, menyiapkan format pesan sesuai tujuan, lalu membuka WhatsApp.
+      </p>
+    </div>
+
+    <!-- !!--- GRID 4 TOMBOL 1-KLIK (1 ADMIN = 1 PROBLEM, TANPA FORM) ---!! -->
+    <section class="grid sm:grid-cols-2 gap-4" data-reveal>
+
+      <!-- !!--- KARTU 1: HUBUNGI ADMIN MANA? -> ADMIN 1 (PENDAFTARAN ANGGOTA) ---!! -->
+      <div class="hasci-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider">
+            <span class="text-amber-300 font-bold">Tujuan 1 · Pendaftaran</span>
+            <span class="px-2 py-0.5 rounded bg-white/5 text-zinc-400">Admin 1</span>
+          </div>
+          <h2 class="text-lg font-black text-white">Pendaftaran Anggota</h2>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            Alur registrasi anggota baru, syarat administrasi, dan jadwal kopdar berikutnya.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="triggerAdminWa('admin_1')"
+            class="press-anim px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">
+            Hubungi Admin 1 (Pendaftaran) ↗
+          </button>
+          <a id="waLink_admin_1" href="#" target="_blank" rel="noopener" class="text-[11px] text-amber-300 hover:underline">
+            Link manual
+          </a>
+        </div>
+      </div>
+
+      <!-- !!--- KARTU 2: HUBUNGI ADMIN MANA? -> ADMIN 2 (KOPGARGAB & EVENT) ---!! -->
+      <div class="hasci-card rounded-2xl p-6 flex flex-col justify-between gap-4 border-amber-400/25">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider">
+            <span class="text-amber-300 font-bold">Tujuan 2 · Kopdargab & Event</span>
+            <span class="px-2 py-0.5 rounded bg-white/5 text-zinc-400">Admin 2</span>
+          </div>
+          <h2 class="text-lg font-black text-white">Kopdargab & Koordinasi Event</h2>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            Undangan resmi, koordinasi rute, silaturahmi antar-komunitas, dan teknis kehadiran.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="triggerAdminWa('admin_2')"
+            class="press-anim px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-amber-600 hover:from-red-500 hover:to-amber-500 text-xs font-bold text-white">
+            Hubungi Admin 2 (Kopdargab) ↗
+          </button>
+          <a id="waLink_admin_2" href="#" target="_blank" rel="noopener" class="text-[11px] text-amber-300 hover:underline">
+            Link manual
+          </a>
+        </div>
+      </div>
+
+      <!-- !!--- KARTU 3: HUBUNGI ADMIN MANA? -> ADMIN 3 (SPONSORSHIP & KEMITRAAN) ---!! -->
+      <div class="hasci-card rounded-2xl p-6 flex flex-col justify-between gap-4 border-amber-400/25">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider">
+            <span class="text-amber-300 font-bold">Tujuan 3 · Sponsor & Kemitraan</span>
+            <span class="px-2 py-0.5 rounded bg-white/5 text-zinc-400">Admin 3</span>
+          </div>
+          <h2 class="text-lg font-black text-white">Sponsorship & Kemitraan</h2>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            Peluang kolaborasi, media partner, dukungan logistik, booth, atau paket sponsor chapter.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="triggerAdminWa('admin_3')"
+            class="press-anim px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-bold text-white">
+            Hubungi Admin 3 (Sponsor) ↗
+          </button>
+          <a id="waLink_admin_3" href="#" target="_blank" rel="noopener" class="text-[11px] text-amber-300 hover:underline">
+            Link manual
+          </a>
+        </div>
+      </div>
+
+      <!-- !!--- KARTU 4: HUBUNGI ADMIN MANA? -> ADMIN 4 (INFORMASI UMUM CHAPTER) ---!! -->
+      <div class="hasci-card rounded-2xl p-6 flex flex-col justify-between gap-4">
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between text-[10px] font-mono uppercase tracking-wider">
+            <span class="text-amber-300 font-bold">Tujuan 4 · Informasi Umum</span>
+            <span class="px-2 py-0.5 rounded bg-white/5 text-zinc-400">Admin 4</span>
+          </div>
+          <h2 class="text-lg font-black text-white">Informasi Umum Chapter</h2>
+          <p class="text-xs text-zinc-400 leading-relaxed">
+            Profil HASCI Chapter Karawang, jadwal kegiatan rutin, dan kanal resmi lainnya.
+          </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-3">
+          <button type="button" onclick="triggerAdminWa('admin_4')"
+            class="press-anim px-4 py-2.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 border border-white/15 text-xs font-bold text-white">
+            Hubungi Admin 4 (Info Umum) ↗
+          </button>
+          <a id="waLink_admin_4" href="#" target="_blank" rel="noopener" class="text-[11px] text-amber-300 hover:underline">
+            Link manual
+          </a>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- !!--- STATUS / FEEDBACK SETELAH 1-KLIK (FALLBACK JIKA POP-UP DIBLOKIR) ---!! -->
+    <div id="waFeedback" class="hidden rounded-2xl p-4 bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200 flex flex-wrap items-center justify-between gap-3">
+      <span id="waFeedbackText">Menyiapkan WhatsApp...</span>
+      <a id="waFeedbackLink" href="#" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-semibold">
+        Buka WhatsApp Sekarang ↗
+      </a>
+    </div>
+
+    <!-- !!--- INFO SEKRETARIAT & WILAYAH (TERHUBUNG KE portal_settings) ---!! -->
+    <section data-reveal class="hasci-card rounded-2xl p-6 grid sm:grid-cols-2 gap-4 text-xs">
+      <div class="p-3.5 rounded-xl bg-zinc-950/80 border border-white/10">
+        <div class="text-[10px] font-mono text-zinc-500">WILAYAH CHAPTER</div>
+        <div id="infoAddr" class="font-semibold text-zinc-200 mt-1">Kabupaten Karawang, Jawa Barat</div>
+      </div>
+      <div class="p-3.5 rounded-xl bg-zinc-950/80 border border-white/10">
+        <div class="text-[10px] font-mono text-zinc-500">JADWAL KOPDAR / SEKRETARIAT</div>
+        <div id="infoKopdar" class="font-semibold text-zinc-200 mt-1">Sesuai jadwal pengumuman Chapter</div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- !!--- FOOTER PORTAL ---!! -->
+  <footer id="portalFooter" class="border-t border-white/[0.08] bg-zinc-950/60"></footer>
+
+  <script src="assets/supabase-config.js"></script>
+  <script src="assets/portal.js"></script>
+  <script>
+    renderPortalNav("contact");
+
+    // !!--- PRIVASI NOMOR: JANGAN HARDCODE NOMOR ASLI DI FILE PUBLIK ---!!
+    // Nomor WA 1-4 diambil dari tabel Supabase `portal_settings` (admin_whatsapp_1..4).
+    const ADMIN_WA_POOL = {
+      admin_1: "", // !!--- HUBUNGI ADMIN MANA? -> ADMIN 1 (Pendaftaran) ---!!
+      admin_2: "", // !!--- HUBUNGI ADMIN MANA? -> ADMIN 2 (Kopdargab & Event) ---!!
+      admin_3: "", // !!--- HUBUNGI ADMIN MANA? -> ADMIN 3 (Sponsor & Kemitraan) ---!!
+      admin_4: "", // !!--- HUBUNGI ADMIN MANA? -> ADMIN 4 (Informasi Umum) ---!!
+    };
+
+    // !!--- TEXT HUBUNGI ADMIN MANA? (FORMAT PESAN PER TUJUAN) ---!!
+    const ADMIN_TEMPLATES = {
+      // !!--- TEXT HUBUNGI ADMIN 1: PENDAFTARAN ANGGOTA ---!!
+      admin_1: [
+        "Halo Admin Pendaftaran HASCI Chapter Karawang,",
+        "",
+        "Saya ingin menanyakan alur pendaftaran anggota baru, syarat administrasi, dan jadwal kopdar berikutnya. Terima kasih.",
+      ].join("\n"),
+
+      // !!--- TEXT HUBUNGI ADMIN 2: KOPDARGAB & EVENT (PROFESIONAL) ---!!
+      admin_2: [
+        "Yth. Tim Koordinasi & Humas HASCI Chapter Karawang,",
+        "",
+        "Salam hangat, kami menghubungi melalui portal resmi terkait pengajuan koordinasi agenda, undangan Kopdargab, atau silaturahmi antar-komunitas. Mohon arahan mengenai PIC, jadwal diskusi, dan teknis pelaksanaannya. Terima kasih.",
+        "",
+        "Hormat kami,",
+        "Panitia / Perwakilan Komunitas — Portal HASCI Chapter Karawang",
+      ].join("\n"),
+
+      // !!--- TEXT HUBUNGI ADMIN 3: SPONSORSHIP & KEMITRAAN (PROFESIONAL) ---!!
+      admin_3: [
+        "Yth. Divisi Kemitraan & Sponsorship HASCI Chapter Karawang,",
+        "",
+        "Dengan hormat, kami menghubungi melalui portal resmi terkait peluang kolaborasi, dukungan sponsorship, atau kemitraan kegiatan chapter. Mohon informasi paket kerja sama serta kontak PIC yang dapat dihubungi. Terima kasih.",
+        "",
+        "Hormat kami,",
+        "Calon Mitra — Portal HASCI Chapter Karawang",
+      ].join("\n"),
+
+      // !!--- TEXT HUBUNGI ADMIN 4: INFORMASI UMUM CHAPTER ---!!
+      admin_4: [
+        "Halo Admin Informasi HASCI Chapter Karawang,",
+        "",
+        "Saya ingin menanyakan informasi umum seputar profil chapter, jadwal kegiatan rutin, dan kanal resmi lainnya. Terima kasih.",
+      ].join("\n"),
+    };
+
+    // !!--- HELPER NORMALISASI NOMOR WA (08xx -> 628xx) ---!!
+    function normalizeWa(raw) {
+      let digits = String(raw || "").replace(/\D/g, "");
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      return digits;
+    }
+
+    // !!--- RAKIT URL wa.me ---!!
+    function buildWaUrl(adminKey) {
+      const phone = ADMIN_WA_POOL[adminKey];
+      const text = ADMIN_TEMPLATES[adminKey] || "";
+      if (!phone) return "#";
+      return `https://wa.me/${phone}?text=${encodeURIComponent(text)}`;
+    }
+
+    // !!--- SINKRONKAN LINK MANUAL PADA SETIAP KARTU ---!!
+    function syncManualLinks() {
+      Object.keys(ADMIN_WA_POOL).forEach((key) => {
+        const el = document.getElementById(`waLink_${key}`);
+        if (el) el.href = buildWaUrl(key);
+      });
+    }
+
+    // !!--- HANDLER 1-KLIK: BACA TUJUAN -> SIAPKAN FORMAT -> BUKA WHATSAPP ---!!
+    // Catatan: Link wa.me tidak dapat menekan tombol "Kirim" di dalam aplikasi WA secara otomatis
+    // (batasan keamanan WhatsApp); pengguna tetap mengeksekusi kirim di WA.
+    window.triggerAdminWa = (adminKey) => {
+      const phone = ADMIN_WA_POOL[adminKey];
+      const fb = document.getElementById("waFeedback");
+      const fbText = document.getElementById("waFeedbackText");
+      const fbLink = document.getElementById("waFeedbackLink");
+
+      if (!phone) {
+        fb.className = "rounded-2xl p-4 bg-red-500/15 border border-red-500/30 text-xs text-red-200";
+        fbText.textContent = `Nomor WhatsApp untuk ${adminKey.replace("_", " ").toUpperCase()} belum terisi di portal_settings.`;
+        fbLink.classList.add("hidden");
+        fb.classList.remove("hidden");
+        return;
+      }
+
+      const url = buildWaUrl(adminKey);
+
+      // !!--- LOG RINGKAS KE SUPABASE (OPSIONAL / NON-BLOCKING) ---!!
+      if (window.portalHasSb()) {
+        sb.from("inquiries").insert({
+          sender_name: "1-Klik Portal",
+          contact: "-",
+          subject: `1-Klik ${adminKey.replace("_", " ").toUpperCase()}`,
+          message: ADMIN_TEMPLATES[adminKey],
+        }).then(() => {});
+      }
+
+      fb.className = "rounded-2xl p-4 bg-emerald-500/15 border border-emerald-500/30 text-xs text-emerald-200 flex flex-wrap items-center justify-between gap-3";
+      fbText.textContent = `Format pesan untuk ${adminKey.replace("_", " ").toUpperCase()} siap. Membuka WhatsApp...`;
+      fbLink.href = url;
+      fbLink.classList.remove("hidden");
+      fb.classList.remove("hidden");
+
+      window.open(url, "_blank", "noopener");
+    };
+
+    // !!--- AMBIL NOMOR ADMIN 1-4 & INFO CHAPTER DARI SUPABASE ---!!
+    (async () => {
+      syncManualLinks();
+      if (!(await window.ensurePortalSupabase())) return;
+
+      const { data } = await sb
+        .from("portal_settings")
+        .select("about_summary, secretariat_address, kopdar_schedule, admin_whatsapp_1, admin_whatsapp_2, admin_whatsapp_3, admin_whatsapp_4")
+        .eq("id", "default")
+        .maybeSingle();
+
+      if (!data) return;
+
+      if (data.secretariat_address) document.getElementById("infoAddr").textContent = data.secretariat_address;
+      if (data.kopdar_schedule) document.getElementById("infoKopdar").textContent = data.kopdar_schedule;
+
+      ADMIN_WA_POOL.admin_1 = normalizeWa(data.admin_whatsapp_1);
+      ADMIN_WA_POOL.admin_2 = normalizeWa(data.admin_whatsapp_2);
+      ADMIN_WA_POOL.admin_3 = normalizeWa(data.admin_whatsapp_3);
+      ADMIN_WA_POOL.admin_4 = normalizeWa(data.admin_whatsapp_4);
+
+      syncManualLinks();
+    })();
+  </script>
+</body>
+</html>

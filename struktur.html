@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Struktur Organisasi — HASCI Chapter Karawang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="assets/portal.css" />
+</head>
+<body class="bg-[#0c0d10] text-zinc-100 min-h-screen flex flex-col">
+  <header id="portalHeader" class="sticky top-0 z-30 bg-[#0c0d10]/85 backdrop-blur border-b border-white/[0.08]"></header>
+
+  <main class="max-w-6xl mx-auto px-4 py-12 flex-1 w-full space-y-6">
+    <div data-reveal>
+      <span class="text-[10px] font-mono uppercase tracking-[0.25em] text-amber-400">Kepengurusan</span>
+      <h1 class="text-3xl font-black text-white mt-1">Struktur Organisasi Chapter</h1>
+      <p class="text-xs text-zinc-400 mt-1">Tampilan bagan kepengurusan aktif HASCI Chapter Karawang.</p>
+    </div>
+
+    <section data-reveal class="hasci-card rounded-2xl p-6 overflow-x-auto">
+      <div id="orgTree" class="min-w-[540px] flex flex-col items-center gap-4 py-2">
+        <div class="text-xs text-zinc-500">Memuat struktur organisasi...</div>
+      </div>
+    </section>
+  </main>
+
+  <footer id="portalFooter" class="border-t border-white/[0.08] bg-zinc-950/60"></footer>
+
+  <script src="assets/supabase-config.js"></script>
+  <script src="assets/portal.js"></script>
+  <script>
+    renderPortalNav("org");
+
+    const FALLBACK_ORG = [
+      { full_name: "Ketua Chapter", jabatan_chapter: "Ketua Chapter Karawang", nra_code: "HASCI-001", tier: 1 },
+      { full_name: "Wakil Ketua", jabatan_chapter: "Wakil Ketua", nra_code: "HASCI-002", tier: 1 },
+      { full_name: "Sekretaris Jenderal", jabatan_chapter: "Sekjen", nra_code: "HASCI-003", tier: 2 },
+      { full_name: "Bendahara Chapter", jabatan_chapter: "Bendahara", nra_code: "HASCI-004", tier: 2 },
+      { full_name: "Koordinator Touring", jabatan_chapter: "Divisi Touring", nra_code: "HASCI-005", tier: 3 },
+      { full_name: "Humas & Media", jabatan_chapter: "Divisi Humas", nra_code: "HASCI-006", tier: 3 },
+    ];
+
+    function rankJabatan(j = "") {
+      const s = j.toLowerCase();
+      if (s.includes("ketua")) return 1;
+      if (s.includes("sekjen") || s.includes("sekretaris") || s.includes("bendahara")) return 2;
+      return 3;
+    }
+
+    function renderCard(m) {
+      return `
+        <div class="press-anim px-4 py-3 rounded-xl bg-zinc-950/90 border border-amber-400/30 flex items-center gap-3 min-w-[220px]">
+          <img src="${portalEsc(m.photo_url || "assets/logo-hasci.png")}" alt="" onerror="this.src='assets/logo-hasci.png'"
+            class="w-10 h-10 rounded-lg object-cover border border-white/10 shrink-0" />
+          <div class="min-w-0">
+            <div class="text-[10px] font-mono text-amber-300 font-bold">${portalEsc(m.nra_code || "HASCI")}</div>
+            <div class="text-xs font-bold text-white truncate">${portalEsc(m.full_name || "-")}</div>
+            <div class="text-[10px] text-zinc-400 truncate">${portalEsc(m.jabatan_chapter || "Pengurus")}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    (async () => {
+      let rows = FALLBACK_ORG;
+      if (await window.ensurePortalSupabase()) {
+        const { data, error } = await sb
+          .from("members")
+          .select("full_name, jabatan_chapter, nra_code, nra_number, photo_url, status")
+          .eq("status", "aktif");
+        if (!error && data?.length) {
+          const pengurus = data.filter((m) => {
+            const j = String(m.jabatan_chapter || "").toLowerCase();
+            return j.includes("ketua") || j.includes("sekjen") || j.includes("sekretaris") || j.includes("bendahara") || j.includes("divisi") || j.includes("koordinator") || j.includes("humas");
+          });
+          if (pengurus.length) rows = pengurus;
+        }
+      }
+
+      const t1 = rows.filter((m) => (m.tier || rankJabatan(m.jabatan_chapter)) === 1);
+      const t2 = rows.filter((m) => (m.tier || rankJabatan(m.jabatan_chapter)) === 2);
+      const t3 = rows.filter((m) => (m.tier || rankJabatan(m.jabatan_chapter)) >= 3);
+
+      document.getElementById("orgTree").innerHTML = `
+        <div class="flex flex-wrap justify-center gap-3">${t1.map(renderCard).join("")}</div>
+        ${t2.length ? `<div class="w-px h-5 bg-amber-400/40"></div><div class="flex flex-wrap justify-center gap-3">${t2.map(renderCard).join("")}</div>` : ""}
+        ${t3.length ? `<div class="w-px h-5 bg-amber-400/40"></div><div class="flex flex-wrap justify-center gap-3">${t3.map(renderCard).join("")}</div>` : ""}
+      `;
+    })();
+  </script>
+</body>
+</html>

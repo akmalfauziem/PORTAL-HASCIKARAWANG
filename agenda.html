@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Agenda & Touring — HASCI Chapter Karawang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="assets/portal.css" />
+</head>
+<body class="bg-[#0c0d10] text-zinc-100 min-h-screen flex flex-col">
+  <header id="portalHeader" class="sticky top-0 z-30 bg-[#0c0d10]/85 backdrop-blur border-b border-white/[0.08]"></header>
+
+  <main class="max-w-6xl mx-auto px-4 py-12 flex-1 w-full space-y-6">
+    <div data-reveal>
+      <span class="text-[10px] font-mono uppercase tracking-[0.25em] text-amber-400">Kalender Chapter</span>
+      <h1 class="text-3xl font-black text-white mt-1">Agenda & Touring</h1>
+    </div>
+
+    <div id="agendaGrid" class="grid md:grid-cols-2 gap-4">
+      <div class="col-span-full text-xs text-zinc-500">Memuat agenda...</div>
+    </div>
+  </main>
+
+  <footer id="portalFooter" class="border-t border-white/[0.08] bg-zinc-950/60"></footer>
+
+  <script src="assets/supabase-config.js"></script>
+  <script src="assets/portal.js"></script>
+  <script>
+    renderPortalNav("events");
+
+    function formatAgendaDate(ev) {
+      const raw = ev.event_date || ev.date || ev.start_date;
+      if (!raw) return "-";
+      const d = new Date(raw);
+      return Number.isNaN(d.getTime())
+        ? String(raw)
+        : d.toLocaleDateString("id-ID", { weekday: "short", day: "2-digit", month: "short", year: "numeric" });
+    }
+
+    (async () => {
+      const grid = document.getElementById("agendaGrid");
+      const ready = await window.ensurePortalSupabase();
+      if (!ready) {
+        grid.innerHTML = `<div class="col-span-full hasci-card rounded-2xl p-6 text-xs text-amber-300">Konfigurasi Supabase belum terbaca.</div>`;
+        return;
+      }
+
+      const { data, error } = await sb
+        .from("events_calendar")
+        .select("*")
+        .order("event_date", { ascending: true });
+
+      if (error) {
+        grid.innerHTML = `<div class="col-span-full hasci-card rounded-2xl p-6 text-xs text-red-300">Gagal memuat agenda: ${portalEsc(error.message)}</div>`;
+        return;
+      }
+
+      if (!data?.length) {
+        grid.innerHTML = `<div class="col-span-full hasci-card rounded-2xl p-6 text-xs text-zinc-400">Belum ada agenda terjadwal.</div>`;
+        return;
+      }
+
+      grid.innerHTML = data.map((ev) => `
+        <article data-reveal class="press-anim hasci-card rounded-2xl p-5 space-y-2 is-visible">
+          <div class="flex items-center justify-between gap-2 text-[11px] font-mono">
+            <span class="text-amber-300 font-bold">${portalEsc(formatAgendaDate(ev))}</span>
+            <span class="px-2 py-0.5 rounded bg-white/5 text-zinc-300">${portalEsc(ev.category || "Agenda")}</span>
+          </div>
+          <h2 class="text-base font-bold text-white">${portalEsc(ev.title || ev.name || "Agenda Chapter")}</h2>
+          <div class="text-xs text-zinc-400">${portalEsc(ev.location || "Karawang")}</div>
+          ${ev.description ? `<p class="text-xs text-zinc-300 pt-1 leading-relaxed">${portalEsc(ev.description)}</p>` : ""}
+        </article>
+      `).join("");
+    })();
+  </script>
+</body>
+</html>

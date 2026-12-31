@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Berita & Kegiatan — HASCI Chapter Karawang</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <link rel="stylesheet" href="assets/portal.css" />
+</head>
+<body class="bg-[#0c0d10] text-zinc-100 min-h-screen flex flex-col">
+  <header id="portalHeader" class="sticky top-0 z-30 bg-[#0c0d10]/85 backdrop-blur border-b border-white/[0.08]"></header>
+
+  <main class="max-w-6xl mx-auto px-4 py-12 flex-1 w-full space-y-6">
+    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4" data-reveal>
+      <div>
+        <span class="text-[10px] font-mono uppercase tracking-[0.25em] text-amber-400">Publikasi</span>
+        <h1 class="text-3xl font-black text-white mt-1">Berita & Dokumentasi</h1>
+      </div>
+      <div id="catBar" class="flex flex-wrap gap-1.5 text-xs">
+        <button type="button" data-cat="ALL" class="cat-btn px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold">Semua</button>
+        <button type="button" data-cat="Touring" class="cat-btn px-3 py-1.5 rounded-xl bg-zinc-900 text-zinc-300 border border-white/10">Touring</button>
+        <button type="button" data-cat="Kopdar" class="cat-btn px-3 py-1.5 rounded-xl bg-zinc-900 text-zinc-300 border border-white/10">Kopdar</button>
+        <button type="button" data-cat="Baksos" class="cat-btn px-3 py-1.5 rounded-xl bg-zinc-900 text-zinc-300 border border-white/10">Baksos</button>
+        <button type="button" data-cat="Pengumuman" class="cat-btn px-3 py-1.5 rounded-xl bg-zinc-900 text-zinc-300 border border-white/10">Pengumuman</button>
+      </div>
+    </div>
+
+    <div id="newsGrid" class="grid sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      <div class="col-span-full text-xs text-zinc-500">Memuat berita...</div>
+    </div>
+  </main>
+
+  <div id="newsModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm p-4 overflow-y-auto">
+    <div class="max-w-2xl mx-auto my-8 rounded-2xl bg-zinc-950 border border-white/15 overflow-hidden">
+      <img id="mImg" src="" alt="" class="hidden w-full max-h-80 object-cover" />
+      <div class="p-6 space-y-3">
+        <div class="flex items-center justify-between">
+          <span id="mCat" class="text-[10px] font-bold uppercase text-amber-300"></span>
+          <button type="button" onclick="closeModal()" class="px-3 py-1 rounded-lg bg-zinc-800 text-xs">Tutup ✕</button>
+        </div>
+        <h2 id="mTitle" class="text-xl font-black text-white"></h2>
+        <div id="mMeta" class="text-[11px] font-mono text-zinc-400"></div>
+        <div id="mBody" class="text-sm text-zinc-200 leading-relaxed whitespace-pre-line pt-2 border-t border-white/10"></div>
+      </div>
+    </div>
+  </div>
+
+  <footer id="portalFooter" class="border-t border-white/[0.08] bg-zinc-950/60"></footer>
+
+  <script src="assets/supabase-config.js"></script>
+  <script src="assets/portal.js"></script>
+  <script>
+    renderPortalNav("news");
+    let posts = [];
+    let activeCat = "ALL";
+
+    function renderGrid() {
+      const grid = document.getElementById("newsGrid");
+      const list = activeCat === "ALL" ? posts : posts.filter((p) => (p.category || "").toLowerCase() === activeCat.toLowerCase());
+      if (!list.length) {
+        grid.innerHTML = `<div class="col-span-full text-xs text-zinc-400">Belum ada berita pada kategori ini.</div>`;
+        return;
+      }
+      grid.innerHTML = list.map((p) => `
+        <article onclick="openModal('${p.id}')" class="press-anim hasci-card cursor-pointer rounded-2xl overflow-hidden flex flex-col">
+          ${p.image_url ? `<img src="${portalEsc(p.image_url)}" alt="" class="w-full h-48 object-cover" />` : `<div class="h-48 bg-zinc-900 flex items-center justify-center text-xs font-mono text-zinc-600">HASCI KARAWANG</div>`}
+          <div class="p-4 flex-1 flex flex-col justify-between space-y-2">
+            <div>
+              <div class="flex justify-between text-[10px] font-mono text-zinc-500">
+                <span class="text-amber-400 font-bold uppercase">${portalEsc(p.category)}</span>
+                <span>${new Date(p.created_at).toLocaleDateString("id-ID")}</span>
+              </div>
+              <h3 class="text-sm font-bold text-white mt-1.5">${portalEsc(p.title)}</h3>
+              <p class="text-xs text-zinc-400 mt-1 line-clamp-3">${portalEsc(p.summary || p.content)}</p>
+            </div>
+            <div class="text-[11px] text-amber-300 font-semibold pt-2 border-t border-white/[0.07]">Baca selengkapnya →</div>
+          </div>
+        </article>
+      `).join("");
+    }
+
+    window.openModal = (id) => {
+      const p = posts.find((x) => x.id === id);
+      if (!p) return;
+      const img = document.getElementById("mImg");
+      if (p.image_url) { img.src = p.image_url; img.classList.remove("hidden"); } else { img.classList.add("hidden"); }
+      document.getElementById("mCat").textContent = p.category || "Kegiatan";
+      document.getElementById("mTitle").textContent = p.title || "";
+      document.getElementById("mMeta").textContent = `${p.author_name || "Admin HASCI"} · ${new Date(p.created_at).toLocaleDateString("id-ID")}`;
+      document.getElementById("mBody").textContent = p.content || "";
+      document.getElementById("newsModal").classList.remove("hidden");
+    };
+
+    window.closeModal = () => document.getElementById("newsModal").classList.add("hidden");
+    document.getElementById("newsModal").addEventListener("click", (e) => { if (e.target.id === "newsModal") closeModal(); });
+
+    document.querySelectorAll(".cat-btn").forEach((b) => {
+      b.addEventListener("click", () => {
+        activeCat = b.dataset.cat || "ALL";
+        document.querySelectorAll(".cat-btn").forEach((x) => x.className = "cat-btn px-3 py-1.5 rounded-xl bg-zinc-900 text-zinc-300 border border-white/10");
+        b.className = "cat-btn px-3 py-1.5 rounded-xl bg-amber-500/20 text-amber-300 border border-amber-500/40 font-semibold";
+        renderGrid();
+      });
+    });
+
+    (async () => {
+      const ready = await window.ensurePortalSupabase();
+      if (!ready) return;
+      const { data } = await sb.from("posts").select("*").eq("is_published", true).order("created_at", { ascending: false }).limit(36);
+      posts = data || [];
+      renderGrid();
+    })();
+  </script>
+</body>
+</html>
