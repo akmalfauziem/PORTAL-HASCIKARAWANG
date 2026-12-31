@@ -18,8 +18,9 @@
   transform: scale(0.97);
 }
 
+/* !!--- FIX 404 DOBEL assets/assets/ DI GITHUB PAGES ---!! */
 :root {
-  --portal-logo-url: url("assets/logo-hasci.png");
+  --portal-logo-url: url("./logo-hasci.png");
 }
 
 body {
